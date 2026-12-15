@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LÀNH LAB — Bản trải nghiệm cửa hàng</title>
+  <meta name="description" content="Bản trải nghiệm cửa hàng LÀNH LAB với danh mục sản phẩm dự kiến, tra cứu số lô mẫu và quy trình đặt hàng mô phỏng." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sun-Dappled Breeze Ambient Background -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="breeze-orb orb-1"></div>
+    <div class="breeze-orb orb-2"></div>
+    <svg class="leaf-canopy top-right" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M315 5 C255 38, 195 95, 118 210" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M262 35 C225 18, 178 24, 154 58 C196 66, 236 58, 262 35 Z" fill="currentColor" opacity="0.55"/>
+      <path d="M214 82 C170 68, 126 84, 108 124 C152 128, 192 114, 214 82 Z" fill="currentColor" opacity="0.45"/>
+      <path d="M168 140 C128 134, 88 156, 76 196 C118 192, 152 174, 168 140 Z" fill="currentColor" opacity="0.35"/>
+      <path d="M242 54 C272 78, 286 118, 268 156 C242 126, 232 90, 242 54 Z" fill="currentColor" opacity="0.4"/>
+      <path d="M196 108 C228 126, 244 162, 232 198 C204 174, 192 142, 196 108 Z" fill="currentColor" opacity="0.32"/>
+    </svg>
+    <svg class="leaf-canopy mid-left" viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 15 C68 55, 115 110, 165 200" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M56 48 C96 34, 138 46, 154 82 C116 86, 78 74, 56 48 Z" fill="currentColor" opacity="0.45"/>
+      <path d="M98 102 C136 92, 174 108, 186 144 C148 144, 116 128, 98 102 Z" fill="currentColor" opacity="0.35"/>
+    </svg>
+  </div>
+
+  <!-- Gentle Falling Leaves Layer -->
+  <div class="falling-leaves" id="fallingLeaves" aria-hidden="true"></div>
+
+  <!-- Top Announcement -->
+  <div class="announce">
+    <strong>Bản trải nghiệm LÀNH LAB.</strong> Thông tin sản phẩm, hồ sơ kiểm định và đánh giá chỉ dùng để minh họa. Đặt hàng và bảo hành là thao tác mô phỏng.
+  </div>
+
+  <!-- Glass Navbar -->
+  <header class="navbar" id="mainNav">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </span>
+        <span>LÀNH LAB</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#san-pham">Sản phẩm</a></li>
+        <li><a href="#chu-trinh">Chu trình phục hồi</a></li>
+        <li><a href="#qr-trace">Kiểm định QR</a></li>
+        <li><a href="#cam-ket">Chuẩn 6 Không</a></li>
+        <li><a href="#danh-gia">Cảm nhận &amp; FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="#qr-trace" class="btn btn-soft btn-sm">Tra cứu QR</a>
+        <button class="cart-btn" onclick="openCart()">
+          <span>Giỏ hàng</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div data-reveal>
+        <span class="hero-kicker">Clean Clinical Vegan &nbsp;•&nbsp; Chuẩn ISO 16128</span>
+        <h1>Dịu nhẹ như <em>gió qua tán lá</em>, minh bạch đến từng giọt.</h1>
+        <p class="hero-desc">
+          Bộ 5 sản phẩm chăm sóc da <strong>100% Thuần chay, 0% hương liệu &amp; tinh dầu nồng</strong>, thấm thoáng chuẩn khí hậu Việt Nam. Chạm nhẹ mã QR trên hộp giấy FSC để xem trực tiếp Phiếu Công bố Sở Y tế &amp; Kết quả Patch Test của đúng số lô bạn đang cầm.
+        </p>
+        <div class="hero-cta">
+          <a href="#san-pham" class="btn btn-primary">Khám phá bộ 5 sản phẩm →</a>
+          <button class="btn btn-outline" onclick="addToCart('LL-KIT-00'); openCart();">Thử Mini Kit 14 ngày (139k)</button>
+        </div>
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <strong class="mono">86–96%</strong>
+            <span>Gốc thiên nhiên ISO 16128</span>
+          </div>
+          <div class="hero-metric">
+            <strong class="mono">0% Mùi</strong>
+            <span>Không hương liệu &amp; tinh dầu</span>
+          </div>
+          <div class="hero-metric">
+            <strong class="mono">14 Ngày</strong>
+            <span>Bảo hành hoàn tiền kích ứng</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal style="transition-delay: 0.14s;">
+        <img src="assets/images/hero-banner.jpg" alt="Bộ sản phẩm Dược mỹ phẩm Thuần chay LÀNH LAB" />
+        <div class="hero-float-card">
+          <div>
+            <strong style="font-size:13.5px;color:#2b5943;display:block;">Thử tra cứu hồ sơ kiểm định mẫu</strong>
+            <small style="color:#56645c;font-size:12px;">Lô B260501 &nbsp;•&nbsp; ISO 17025 &nbsp;•&nbsp; Patch Test 0.00</small>
+          </div>
+          <a href="#qr-trace" class="btn btn-primary btn-sm">Kiểm tra</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Whisper Trust Strip -->
+  <section class="trust-strip" data-reveal>
+    <div class="container trust-grid">
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </div>
+        <div><strong>100% Thuần chay</strong><small>Không sáp ong, mật ong, thử nghiệm ĐV</small></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div><strong>Kiểm định An toàn</strong><small>ISO 17025, Patch Test &amp; Test SPF/PA</small></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </div>
+        <div><strong>Thấm thoáng 5–10 giây</strong><small>Tối ưu khí hậu nóng ẩm Việt Nam</small></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </div>
+        <div><strong>Bảo hành An tâm 14 ngày</strong><small>Hỗ trợ &lt; 2h &amp; hoàn tiền nếu kích ứng</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Catalog -->
+  <section class="section" id="san-pham">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <div class="sec-kicker">Bộ sưu tập chính thức &nbsp;•&nbsp; 5 sản phẩm &amp; Combo</div>
+          <h2 class="sec-title">Chăm sóc làn da nhạy cảm bằng sự dịu lành</h2>
+          <p class="sec-sub">Chạm vào từng sản phẩm để xem tỷ lệ nguyên liệu thiên nhiên chuẩn ISO 16128, nguồn gốc từng hoạt chất, bảng INCI đầy đủ và hồ sơ kiểm định theo lô.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar" data-reveal>
+        <div class="filter-group">
+          <button class="pill-filter active" data-cat="all" onclick="setCategory('all', this)">Tất cả (7)</button>
+          <button class="pill-filter" data-cat="pha-1" onclick="setCategory('pha-1', this)">Mở bán Pha 1 (3)</button>
+          <button class="pill-filter" data-cat="combo" onclick="setCategory('combo', this)">Mini Kit &amp; Combo (2)</button>
+          <button class="pill-filter" data-cat="pha-2" onclick="setCategory('pha-2', this)">Đặt trước Pha 2 (2)</button>
+        </div>
+        <div class="filter-group">
+          <button class="pill-filter active" data-goal="all" onclick="setSkinGoal('all', this)">Mọi nhu cầu</button>
+          <button class="pill-filter" data-goal="nhay-cam" onclick="setSkinGoal('nhay-cam', this)">Da nhạy cảm</button>
+          <button class="pill-filter" data-goal="sau-treatment" onclick="setSkinGoal('sau-treatment', this)">Sau Treatment</button>
+          <button class="pill-filter" data-goal="me-bau" onclick="setSkinGoal('me-bau', this)">Mẹ bầu</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <!-- Routine Builder -->
+  <section class="section section-alt" id="chu-trinh">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <div class="sec-kicker">Skinimalism &nbsp;•&nbsp; Nhẹ tênh nhưng đủ đầy</div>
+          <h2 class="sec-title">Chọn chu trình phục hồi hợp với nhịp da của bạn</h2>
+        </div>
+      </div>
+
+      <div class="routine-box" data-reveal>
+        <div class="routine-tabs">
+          <button class="pill-filter active" data-routine="sau-treatment" onclick="selectRoutine('sau-treatment', this)">Cấp cứu sau Treatment (2 bước)</button>
+          <button class="pill-filter" data-routine="me-bau" onclick="selectRoutine('me-bau', this)">Mẹ bầu nghén mùi (3 bước)</button>
+          <button class="pill-filter" data-routine="full-5" onclick="selectRoutine('full-5', this)">Trọn hệ sinh thái 5 bước</button>
+        </div>
+        <div id="routineContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live QR Batch Traceability -->
+  <section class="section" id="qr-trace">
+    <div class="container">
+      <div class="qr-panel" data-reveal>
+        <div>
+          <span class="hero-kicker" style="background:rgba(255,255,255,0.13);border-color:rgba(255,255,255,0.2);color:#d7efe0;">Tra cứu số lô mẫu</span>
+          <h2 class="serif" style="font-size:38px;line-height:1.14;font-weight:600;margin-bottom:14px;">Quét QR Check Real — Minh bạch đến từng số lô</h2>
+          <p style="font-size:14.5px;color:rgba(233,242,236,0.9);line-height:1.75;">
+            Chọn một mã lô mẫu bên dưới để xem cách hiển thị phiếu công bố, kết quả kiểm nghiệm, Patch Test và Test SPF/PA trong bản trải nghiệm.
+          </p>
+          <div class="qr-input-row">
+            <input id="qrBatchInput" type="text" value="B260501" placeholder="Nhập số lô (VD: B260501)..." onkeydown="if(event.key==='Enter') lookupBatch()" />
+            <button class="btn btn-soft" onclick="lookupBatch()">Kiểm tra</button>
+          </div>
+          <div class="qr-chips">
+            <button class="qr-chip active" onclick="pickBatch('B260501', this)">B260501 • Serum B5+</button>
+            <button class="qr-chip" onclick="pickBatch('B260502', this)">B260502 • Hydro Veil</button>
+            <button class="qr-chip" onclick="pickBatch('B260503', this)">B260503 • Toner pH 5.5</button>
+            <button class="qr-chip" onclick="pickBatch('B260901', this)">B260901 • KCN SPF 54.8</button>
+            <button class="qr-chip" onclick="pickBatch('B260902', this)">B260902 • Tẩy trang</button>
+            <button class="qr-chip" onclick="pickBatch('FAKE999', this)">Test mã giả</button>
+          </div>
+        </div>
+
+        <div class="qr-result-card" id="qrResultBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 Không Charter -->
+  <section class="section section-alt" id="cam-ket">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <div class="sec-kicker">Hiến chương thành phần &nbsp;•&nbsp; Full Green Flag</div>
+          <h2 class="sec-title">Cam kết “6 KHÔNG” trên 100% sản phẩm</h2>
+          <p class="sec-sub">Được tinh giản riêng cho làn da nhạy cảm trong khí hậu nóng ẩm Việt Nam và phụ nữ mang thai — bảo quản ổn định 12 tháng sau mở nắp bằng hệ bảo quản xanh đạt chuẩn ECOCERT.</p>
+        </div>
+      </div>
+
+      <div class="charter-grid" data-reveal>
+        <div class="charter-card"><div class="no-circle">✕</div><div><strong>0% Thành phần động vật</strong><p style="font-size:13px;color:#56645c;margin-top:4px;">Không sáp ong, mật ong, mỡ cừu lanolin, dịch ốc sên hay collagen động vật.</p></div></div>
+        <div class="charter-card"><div class="no-circle">✕</div><div><strong>0% Hương liệu tổng hợp</strong><p style="font-size:13px;color:#56645c;margin-top:4px;">Loại bỏ hoàn toàn Parfum/Fragrance — tác nhân gây dị ứng mỹ phẩm phổ biến nhất.</p></div></div>
+        <div class="charter-card"><div class="no-circle">✕</div><div><strong>0% Tinh dầu nồng gây châm chích</strong><p style="font-size:13px;color:#56645c;margin-top:4px;">Khử mùi thảo mộc gắt để da siêu yếu và mẹ bầu nghén mùi sử dụng êm ru.</p></div></div>
+        <div class="charter-card"><div class="no-circle">✕</div><div><strong>0% Cồn khô (Alcohol Denat.)</strong><p style="font-size:13px;color:#56645c;margin-top:4px;">Không làm khô căng hay bào mòn lớp màng lipid tự nhiên bảo vệ da.</p></div></div>
+        <div class="charter-card"><div class="no-circle">✕</div><div><strong>0% Paraben, Sulfate mạnh &amp; PEG</strong><p style="font-size:13px;color:#56645c;margin-top:4px;">Dùng chất diện hoạt gốc dừa không cay mắt &amp; bảo quản xanh chuẩn ECOCERT.</p></div></div>
+        <div class="charter-card"><div class="no-circle">✕</div><div><strong>0% Chất cấm thai kỳ &amp; Hại san hô</strong><p style="font-size:13px;color:#56645c;margin-top:4px;">Không Retinoids, không BHA cao, không Oxybenzone/Octinoxate trong KCN.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews & FAQ -->
+  <section class="section" id="danh-gia">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <div class="sec-kicker">Đánh giá minh họa</div>
+          <h2 class="sec-title">Khi làn da nhạy cảm tìm thấy sự bình an</h2>
+        </div>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid" style="margin-bottom:68px;" data-reveal></div>
+
+      <div style="text-align:center;margin-bottom:28px;" data-reveal>
+        <div class="sec-kicker">Giải đáp minh bạch</div>
+        <h2 class="sec-title">Những câu hỏi bạn thường băn khoăn trước khi thử</h2>
+      </div>
+      <div class="faq-list" id="faqList" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="font-size:19px;font-weight:700;color:#fff;letter-spacing:2.2px;margin-bottom:12px;">LÀNH LAB</div>
+          <p style="line-height:1.7;">Dược mỹ phẩm Thuần chay Phục hồi &amp; Bảo vệ cho Da Nhạy cảm. Sản xuất tại nhà máy đạt chuẩn CGMP-ASEAN, tuân thủ đầy đủ Thông tư 06/2011/TT-BYT và Nghị định 43/2017/NĐ-CP.</p>
+        </div>
+        <div>
+          <h4>Sản phẩm chính hãng</h4>
+          <a href="#san-pham" onclick="openProductModal('LL-SRM-01')">Calm Barrier B5+ Serum</a>
+          <a href="#san-pham" onclick="openProductModal('LL-ESS-02')">Hydro Veil Essence-Lotion</a>
+          <a href="#san-pham" onclick="openProductModal('LL-TON-03')">Pure Balance Soothing Toner</a>
+          <a href="#san-pham" onclick="openProductModal('LL-CLN-04')">Cloud Soft Micellar Water</a>
+          <a href="#san-pham" onclick="openProductModal('LL-SUN-05')">Airy Shield Sun Fluid SPF50+</a>
+        </div>
+        <div>
+          <h4>Minh bạch &amp; Hỗ trợ</h4>
+          <a href="#qr-trace">Tra cứu QR theo Số lô</a>
+          <a href="#cam-ket">Hiến chương 6 Không</a>
+          <a href="#danh-gia">Bảo hành An tâm 14 ngày</a>
+          <a href="javascript:void(0)" onclick="openWarrantyModal('B260501')">Kích hoạt bảo hành Zalo OA</a>
+        </div>
+        <div>
+          <h4>Bản trải nghiệm</h4>
+          <a href="#san-pham">Xem danh mục sản phẩm</a>
+          <a href="#qr-trace">Thử tra cứu số lô</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 LÀNH LAB (LANH LAB). Clean Clinical Vegan Skincare — Việt Nam.</span>
+        <span>Lưu ý: Mỹ phẩm hỗ trợ chăm sóc &amp; phục hồi nền da hằng ngày, không phải thuốc điều trị bệnh lý da liễu.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal -->
+  <div class="overlay" id="productModal" onclick="if(event.target===this) closeProductModal()">
+    <div class="modal-box">
+      <button class="modal-close-x" onclick="closeProductModal()" aria-label="Đóng">✕</button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Certificate / Info Modal -->
+  <div class="overlay" id="certModal" onclick="if(event.target===this) closeCertModal()">
+    <div class="modal-box" style="max-width:480px;">
+      <button class="modal-close-x" onclick="closeCertModal()" aria-label="Đóng">✕</button>
+      <div id="certModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="overlay" id="checkoutModal" onclick="if(event.target===this) closeCheckout()">
+    <div class="modal-box" style="max-width:500px;">
+      <button class="modal-close-x" onclick="closeCheckout()" aria-label="Đóng">✕</button>
+      <h3 class="serif" style="color:#2b5943;font-size:28px;margin-bottom:4px;">Thanh toán mô phỏng</h3>
+      <p style="font-size:13.5px;color:#56645c;margin-bottom:16px;">Chọn phương thức thanh toán mẫu. Tổng đơn <strong id="checkoutTotal" style="color:#2b5943;font-size:17px;">0₫</strong></p>
+      <form onsubmit="submitOrder(event)" style="display:flex;flex-direction:column;gap:11px;">
+        <select aria-label="Phương thức thanh toán mô phỏng" style="padding:12px 15px;border:1px solid rgba(43,89,67,0.2);border-radius:12px;font-family:inherit;background:#fff;">
+          <option>Thanh toán khi nhận hàng (COD — Kiểm tra tem QR trước khi trả tiền)</option>
+          <option>Chuyển khoản nhanh VietQR (Miễn phí)</option>
+          <option>Ví điện tử MoMo / ZaloPay</option>
+        </select>
+        <button type="submit" class="btn btn-primary" style="margin-top:6px;">Tạo đơn hàng mẫu</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Slide-out Cart Drawer -->
+  <div class="drawer-overlay" id="cartDrawerOverlay" onclick="if(event.target===this) closeCart()">
+    <aside class="cart-drawer">
+      <div class="cart-head">
+        <strong style="font-size:16px;color:#2b5943;">Giỏ hàng LÀNH LAB</strong>
+        <button onclick="closeCart()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#56645c;">✕</button>
+      </div>
+      <div id="freeShipMsg" style="background:#e9f2ec;color:#2b5943;font-size:12.5px;padding:11px 22px;text-align:center;"></div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-foot">
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input id="promoInput" placeholder="Nhập mã MINI80 hoặc LANHLAB15" style="flex:1;padding:10px 14px;border:1px solid rgba(43,89,67,0.2);border-radius:999px;font-size:12.5px;text-transform:uppercase;outline:none;" />
+          <button class="btn btn-soft btn-sm" onclick="applyPromo()">Áp dụng</button>
+        </div>
+        <div id="cartSummary" style="margin-bottom:14px;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="openCheckout()">Tiến hành đặt hàng →</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating Soft Controls -->
+  <button class="leaf-toggle" id="leafToggleBtn" onclick="toggleLeaves()" title="Bật/tắt hiệu ứng lá rơi nhẹ">🍃 Lá rơi: Bật</button>
+  <button class="zalo-float" onclick="openWarrantyModal('B260501')">Tư vấn da &amp; Bảo hành 14 ngày</button>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
