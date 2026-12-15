@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>LÀNH LAB — Bản trải nghiệm cửa hàng</title>
   <meta name="description" content="Bản trải nghiệm cửa hàng LÀNH LAB với danh mục sản phẩm dự kiến, tra cứu số lô mẫu và quy trình đặt hàng mô phỏng." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
 <body>
   <!-- Sun-Dappled Breeze Ambient Background -->
@@ -58,13 +60,23 @@
         <li><a href="#danh-gia">Cảm nhận &amp; FAQ</a></li>
       </ul>
       <div class="nav-actions">
-        <a href="#qr-trace" class="btn btn-soft btn-sm">Tra cứu QR</a>
+        <a href="#qr-trace" class="btn btn-soft btn-sm nav-qr-btn">Tra cứu QR</a>
         <button class="cart-btn" onclick="openCart()">
           <span>Giỏ hàng</span>
           <span class="cart-count" id="cartCount">0</span>
         </button>
+        <button class="nav-burger" id="navBurger" onclick="toggleMobileMenu()" aria-label="Mở menu điều hướng" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Điều hướng di động">
+      <a href="#san-pham" onclick="closeMobileMenu()">Sản phẩm</a>
+      <a href="#chu-trinh" onclick="closeMobileMenu()">Chu trình phục hồi</a>
+      <a href="#qr-trace" onclick="closeMobileMenu()">Kiểm định QR</a>
+      <a href="#cam-ket" onclick="closeMobileMenu()">Chuẩn 6 Không</a>
+      <a href="#danh-gia" onclick="closeMobileMenu()">Cảm nhận &amp; FAQ</a>
+    </nav>
   </header>
 
   <!-- Hero Section -->
@@ -196,7 +208,7 @@
       <div class="qr-panel" data-reveal>
         <div>
           <span class="hero-kicker" style="background:rgba(255,255,255,0.13);border-color:rgba(255,255,255,0.2);color:#d7efe0;">Tra cứu số lô mẫu</span>
-          <h2 class="serif" style="font-size:38px;line-height:1.14;font-weight:600;margin-bottom:14px;">Quét QR Check Real — Minh bạch đến từng số lô</h2>
+          <h2 class="serif qr-title">Quét QR Check Real — Minh bạch đến từng số lô</h2>
           <p style="font-size:14.5px;color:rgba(233,242,236,0.9);line-height:1.75;">
             Chọn một mã lô mẫu bên dưới để xem cách hiển thị phiếu công bố, kết quả kiểm nghiệm, Patch Test và Test SPF/PA trong bản trải nghiệm.
           </p>
@@ -351,10 +363,10 @@
 
   <!-- Floating Soft Controls -->
   <button class="leaf-toggle" id="leafToggleBtn" onclick="toggleLeaves()" title="Bật/tắt hiệu ứng lá rơi nhẹ">🍃 Lá rơi: Bật</button>
-  <button class="zalo-float" onclick="openWarrantyModal('B260501')">Tư vấn da &amp; Bảo hành 14 ngày</button>
+  <button class="zalo-float" onclick="openWarrantyModal('B260501')"><span class="zalo-full">Tư vấn da &amp; Bảo hành 14 ngày</span><span class="zalo-short">Tư vấn &amp; BH 14 ngày</span></button>
   <div class="toast" id="toast"></div>
 
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/data.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

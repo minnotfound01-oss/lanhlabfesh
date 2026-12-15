@@ -1,4 +1,4 @@
-// LÀNH LAB — Official Product Catalog, Batch QR Records, Routines & Reviews Data
+// LÀNH LAB — Official Product Catalog (with Mini / Standard / 50ml Variants), Batch QR Records, Routines & Reviews
 window.LANH_LAB_DATA = {
   brand: {
     name: "LÀNH LAB",
@@ -20,13 +20,19 @@ window.LANH_LAB_DATA = {
       nameVi: "Tinh chất Phục hồi Hàng rào Da Thuần chay B5 5% & Phytoceramide",
       shortCategory: "Serum",
       categoryTag: "pha-1",
-      phaseLabel: "HERO PHA 1 • MỞ BÁN",
+      phaseLabel: "Hero Pha 1 • Mở bán",
       inStock: true,
       volume: "30ml",
       ph: "5.3 – 5.6",
       isoPct: 93.4,
       price: 389000,
       originalPrice: 440000,
+      defaultVariantIndex: 1,
+      variants: [
+        { code: "LL-SRM-10", label: "Mini 10ml", note: "Dùng thử 14 ngày", price: 119000, originalPrice: 139000 },
+        { code: "LL-SRM-30", label: "Tiêu chuẩn 30ml", note: "Dùng 45–60 ngày", price: 389000, originalPrice: 440000 },
+        { code: "LL-SRM-50", label: "Tiết kiệm 50ml", note: "Tiết kiệm hơn 15%", price: 569000, originalPrice: 680000 }
+      ],
       rating: 4.9,
       reviewsCount: 186,
       soldText: "1,2k+ đã bán",
@@ -34,7 +40,7 @@ window.LANH_LAB_DATA = {
       image: "assets/images/serum-b5.jpg",
       skinGoals: ["nhay-cam", "sau-treatment", "me-bau"],
       badges: ["Hero SKU", "0% Mùi tinh dầu", "Patch Test"],
-      summary: "Tinh chất water-gel thấm nhanh 5–10 giây kết hợp Panthenol B5 5%, Phytoceramide từ gạo & Rau má chuẩn hóa khử mùi nồng — hỗ trợ làm dịu đỏ rát và củng cố hàng rào da nhạy cảm.",
+      summary: "Tinh chất water-gel thấm nhanh 5–10 giây kết hợp Panthenol B5 5%, Phytoceramide từ gạo & Rau má chuẩn hóa khử mùi nồng — hỗ trợ làm dịu đỏ rát và củng cố hàng rào da nhạy cảm. Có đủ 3 dung tích Mini 10ml, 30ml và 50ml.",
       texture: "Water-gel trong mướt, thấm ráo mịn sau 5–10 giây, không bóng dính trong thời tiết nóng ẩm Việt Nam.",
       packaging: "Chai thủy tinh mờ chống tia UV + Hộp giấy FSC mực đậu nành + Mã QR kiểm định theo số lô.",
       actives: [
@@ -53,13 +59,19 @@ window.LANH_LAB_DATA = {
       nameVi: "Nước dưỡng Cấp ẩm Phục hồi Thuần chay Beta-Glucan & Ectoin",
       shortCategory: "Nước dưỡng cấp ẩm",
       categoryTag: "pha-1",
-      phaseLabel: "PHA 1 • MỞ BÁN",
+      phaseLabel: "Pha 1 • Mở bán",
       inStock: true,
       volume: "150ml",
       ph: "5.2 – 5.6",
       isoPct: 95.2,
       price: 319000,
       originalPrice: 360000,
+      defaultVariantIndex: 2,
+      variants: [
+        { code: "LL-ESS-30", label: "Mini 30ml", note: "Thử 14 ngày", price: 89000, originalPrice: 109000 },
+        { code: "LL-ESS-50", label: "Du lịch 50ml", note: "Gọn nhẹ mang bay", price: 139000, originalPrice: 165000 },
+        { code: "LL-ESS-150", label: "Full-size 150ml", note: "Dùng 60–75 ngày", price: 319000, originalPrice: 360000 }
+      ],
       rating: 4.9,
       reviewsCount: 124,
       soldText: "840+ đã bán",
@@ -82,21 +94,26 @@ window.LANH_LAB_DATA = {
       id: "LL-KIT-00",
       sku: "LL-KIT-00",
       nameEn: "LANH LAB 14-Day Calm Starter Kit",
-      nameVi: "Bộ Trải nghiệm Phục hồi 14 Ngày cho Da Nhạy cảm (Serum 10ml + Nước dưỡng 30ml)",
+      nameVi: "Bộ Trải nghiệm Phục hồi 14 Ngày cho Da Nhạy cảm (Mini Kit)",
       shortCategory: "Mini Trial Kit",
       categoryTag: "combo",
-      phaseLabel: "PHỄU THỬ • TẶNG VOUCHER 80K",
+      phaseLabel: "Dùng thử • Tặng mã MINI80",
       inStock: true,
       volume: "10ml + 30ml",
       ph: "5.2 – 5.6",
       isoPct: 94.3,
       price: 139000,
       originalPrice: 169000,
+      defaultVariantIndex: 0,
+      variants: [
+        { code: "LL-KIT-14D", label: "Mini 14 ngày (10ml+30ml)", note: "Tặng Voucher 80k", price: 139000, originalPrice: 169000 },
+        { code: "LL-KIT-TRV", label: "Travel 3 món (+KCN 15ml)", note: "Tặng Voucher 80k", price: 249000, originalPrice: 299000 }
+      ],
       rating: 5.0,
       reviewsCount: 215,
       soldText: "1,6k+ đã bán",
       batchCode: "B260501",
-      image: "assets/images/hero-banner.jpg",
+      image: "assets/images/starter-kit.jpg",
       skinGoals: ["nhay-cam", "sau-treatment", "me-bau"],
       badges: ["Dùng thử 14 ngày", "Tặng mã MINI80", "Rủi ro = 0"],
       summary: "Chưa chắc da mình hợp? Trải nghiệm trọn bộ đôi Pha 1 trong 14 ngày chỉ 139k — tặng kèm mã giảm 80.000đ (MINI80) khi quay lại nâng cấp chai Full-size và đủ quyền lợi Bảo hành 14 ngày!",
@@ -114,33 +131,38 @@ window.LANH_LAB_DATA = {
       id: "LL-CMB-01",
       sku: "LL-CMB-01",
       nameEn: "LANH LAB Minimalist Barrier Duo",
-      nameVi: "Bộ đôi Phục hồi Tối giản Pha 1 (Serum 30ml + Nước dưỡng 150ml)",
+      nameVi: "Bộ đôi Phục hồi Tối giản Pha 1 (Serum + Nước dưỡng)",
       shortCategory: "Combo Tiết kiệm",
       categoryTag: "combo",
-      phaseLabel: "BEST SELLER • TIẾT KIỆM 19%",
+      phaseLabel: "Best Seller • Tiết kiệm 19–23%",
       inStock: true,
       volume: "30ml + 150ml",
       ph: "5.2 – 5.6",
       isoPct: 94.3,
       price: 649000,
       originalPrice: 800000,
+      defaultVariantIndex: 0,
+      variants: [
+        { code: "LL-CMB-30", label: "Combo 30ml + 150ml", note: "Tiết kiệm 19% + Freeship", price: 649000, originalPrice: 800000 },
+        { code: "LL-CMB-50", label: "Combo Lớn 50ml + 150ml", note: "Tiết kiệm 23% + Freeship", price: 799000, originalPrice: 1040000 }
+      ],
       rating: 4.9,
       reviewsCount: 142,
       soldText: "920+ đã bán",
       batchCode: "B260501",
-      image: "assets/images/hero-banner.jpg",
+      image: "assets/images/combo-duo.jpg",
       skinGoals: ["nhay-cam", "sau-treatment", "me-bau"],
-      badges: ["Tiết kiệm 151k", "Freeship", "Tặng bông hữu cơ"],
-      summary: "Chu trình Skinimalism 2 bước chuẩn khoa học cho 60 ngày phục hồi hàng rào da: vừa tiết kiệm 19%, vừa tự động được Freeship toàn quốc và tặng kèm túi bông tẩy trang hữu cơ.",
+      badges: ["Tiết kiệm 151–241k", "Freeship", "Tặng bông hữu cơ"],
+      summary: "Chu trình Skinimalism 2 bước chuẩn khoa học cho 60–90 ngày phục hồi hàng rào da — có cả bản Serum 30ml lẫn bản lớn 50ml, tự động Freeship toàn quốc và tặng kèm bông tẩy trang hữu cơ.",
       texture: "Kết hợp hoàn hảo không vón cục: Nước dưỡng mở đường ẩm → Serum B5+ khóa phục hồi êm mịn.",
       packaging: "Hộp quà giấy tái chế FSC không nilon thừa + Thẻ kích hoạt Zalo OA Bảo hành 14 ngày.",
       actives: [
-        { name: "01 × Calm Barrier B5+ Vegan Serum (30ml)", origin: "Giá lẻ 389.000đ", benefit: "Phục hồi hàng rào da chuyên sâu với B5 5% & Phytoceramide." },
+        { name: "01 × Calm Barrier B5+ Vegan Serum (30ml / 50ml)", origin: "Chọn bản tiêu chuẩn hoặc 50ml", benefit: "Phục hồi hàng rào da chuyên sâu với B5 5% & Phytoceramide." },
         { name: "01 × Hydro Veil Essence-Lotion (150ml)", origin: "Giá lẻ 319.000đ", benefit: "Cấp ẩm đa tầng với Beta-Glucan & Ectoin." },
         { name: "Quà tặng kèm + Miễn phí vận chuyển", origin: "Trị giá ~60.000đ", benefit: "Túi bông tẩy trang cotton hữu cơ chưa tẩy trắng + Freeship." }
       ],
       inci: "100% Thuần chay, 0% hương liệu/tinh dầu/cồn khô/Paraben/chất cấm thai kỳ, đã kiểm nghiệm ISO 17025 & Patch Test.",
-      usage: "Sử dụng đều sáng & tối trong 60 ngày: Bước 1 vỗ Hydro Veil Essence-Lotion → Bước 2 thoa 2–3 giọt Calm Barrier B5+ Serum."
+      usage: "Sử dụng đều sáng & tối: Bước 1 vỗ Hydro Veil Essence-Lotion → Bước 2 thoa 2–3 giọt Calm Barrier B5+ Serum."
     },
     {
       id: "LL-TON-03",
@@ -149,13 +171,18 @@ window.LANH_LAB_DATA = {
       nameVi: "Nước cân bằng Làm dịu Da Nhạy cảm Thuần chay pH 5.5",
       shortCategory: "Toner",
       categoryTag: "pha-1",
-      phaseLabel: "MỞ ĐẶT TRƯỚC • GIAO ĐỢT 2",
+      phaseLabel: "Mở đặt trước • Đợt 2",
       inStock: true,
       volume: "200ml",
       ph: "5.3 – 5.5",
       isoPct: 96.0,
       price: 259000,
       originalPrice: 290000,
+      defaultVariantIndex: 1,
+      variants: [
+        { code: "LL-TON-50", label: "Mini 50ml", note: "Thử & du lịch", price: 89000, originalPrice: 109000 },
+        { code: "LL-TON-200", label: "Full-size 200ml", note: "Dùng 3–4 tháng", price: 259000, originalPrice: 290000 }
+      ],
       rating: 4.9,
       reviewsCount: 54,
       soldText: "310+ đặt trước",
@@ -165,7 +192,7 @@ window.LANH_LAB_DATA = {
       badges: ["96,0% Thiên nhiên", "pH 5.5", "0% Acid mạnh"],
       summary: "Nước cân bằng lỏng mát như nước tinh khiết với 96,0% thành phần gốc thiên nhiên — cân bằng pH 5.5 tức thì sau rửa mặt, 0% acid mạnh và cực hợp đắp Lotion Mask dịu da đỏ nóng.",
       texture: "Lỏng nhẹ như nước, thấm tức thì, hoàn toàn không dính rít hay châm chích.",
-      packaging: "Chai nhựa tái sinh PCR 200ml miệng nhỏ giọt kiểm soát lượng + Hộp FSC.",
+      packaging: "Chai nhựa tái sinh PCR miệng nhỏ giọt kiểm soát lượng + Hộp FSC.",
       actives: [
         { name: "Chiết xuất Hoa cúc & Diếp cá chuẩn hóa", origin: "Việt Nam / Hàn Quốc • Khử mùi gắt", benefit: "Làm mát dịu nhanh vùng da ửng đỏ đi nắng về." },
         { name: "Panthenol 1% & Chiết xuất Cam thảo", origin: "Đức / Thực vật", benefit: "Giảm căng rát sau bước làm sạch." },
@@ -181,23 +208,29 @@ window.LANH_LAB_DATA = {
       nameVi: "Nước tẩy trang Thuần chay Dịu êm Không cay mắt",
       shortCategory: "Nước tẩy trang",
       categoryTag: "pha-2",
-      phaseLabel: "PHA 2 • ĐẶT TRƯỚC Q3",
+      phaseLabel: "Pha 2 • Đặt trước Q3",
       inStock: true,
       volume: "400ml",
       ph: "5.3 – 5.8",
       isoPct: 94.5,
       price: 255000,
       originalPrice: 295000,
+      defaultVariantIndex: 2,
+      variants: [
+        { code: "LL-CLN-50", label: "Mini 50ml", note: "Mang du lịch", price: 69000, originalPrice: 85000 },
+        { code: "LL-CLN-200", label: "Vừa 200ml", note: "Dùng ~6 tuần", price: 159000, originalPrice: 185000 },
+        { code: "LL-CLN-400", label: "Chai lớn 400ml", note: "Tiết kiệm nhất", price: 255000, originalPrice: 295000 }
+      ],
       rating: 4.9,
       reviewsCount: 68,
       soldText: "Pre-order Q3",
       batchCode: "B260902",
       image: "assets/images/micellar-water.jpg",
       skinGoals: ["nhay-cam", "sau-treatment", "me-bau"],
-      badges: ["Không PEG • Không cay mắt", "400ml Siêu hời", "Patch Test vùng mắt"],
+      badges: ["Không PEG • Không cay mắt", "Có size Mini 50ml", "Patch Test vùng mắt"],
       summary: "Công nghệ Micellar 100% gốc dừa & ngô không chứa PEG — cuốn trôi kem chống nắng & bụi mịn chỉ trong 2–3 miếng bông mà tuyệt đối không cay mắt, không đắng môi, không khô căng.",
       texture: "Trong suốt tinh khiết như nước, không để lại màng nhớt, lau xong da vẫn mềm ẩm tự nhiên.",
-      packaging: "Chai đại 400ml nhựa tái sinh PCR nắp bật tiện lợi (dùng ~3 tháng, chỉ ~2.800đ/ngày).",
+      packaging: "Chai nhựa tái sinh PCR nắp bật tiện lợi — có đủ size Mini 50ml, 200ml & Chai đại 400ml.",
       actives: [
         { name: "Micellar Gốc Dừa & Ngô (Không PEG)", origin: "Đức / Châu Âu • 100% Thực vật", benefit: "Làm sạch sâu kem chống nắng dịu nhẹ mà không gây cay mắt hay phá vỡ hàng rào lipid." },
         { name: "Chiết xuất Yến mạch & Panthenol B5", origin: "Châu Âu • Thuần chay", benefit: "Giữ da mềm êm, không khô kít sau khi tẩy trang." },
@@ -213,20 +246,25 @@ window.LANH_LAB_DATA = {
       nameVi: "Sữa chống nắng Thuần chay Quang phổ rộng Ráo mịn Không cay mắt",
       shortCategory: "Kem chống nắng",
       categoryTag: "pha-2",
-      phaseLabel: "CHỦ LỰC PHA 2 • TEST SPF 54.8",
+      phaseLabel: "Chủ lực Pha 2 • Test SPF 54.8",
       inStock: true,
       volume: "50ml",
       ph: "5.5 – 6.2",
       isoPct: 86.0,
       price: 379000,
       originalPrice: 430000,
+      defaultVariantIndex: 1,
+      variants: [
+        { code: "LL-SUN-15", label: "Mini 15ml", note: "Thử & bỏ túi", price: 135000, originalPrice: 159000 },
+        { code: "LL-SUN-50", label: "Tiêu chuẩn 50ml", note: "Dùng 1,5–2 tháng", price: 379000, originalPrice: 430000 }
+      ],
       rating: 5.0,
       reviewsCount: 95,
       soldText: "Pre-order Q3",
       batchCode: "B260901",
       image: "assets/images/sun-fluid.jpg",
       skinGoals: ["nhay-cam", "sau-treatment", "me-bau"],
-      badges: ["Công khai Test SPF 54.8", "PA++++", "Thân thiện San hô"],
+      badges: ["Công khai Test SPF 54.8", "PA++++", "Có Mini 15ml"],
       summary: "Sữa chống nắng thuần chay quang phổ rộng với màng lọc thế hệ mới siêu lành tính — công khai trực tiếp Phiếu Test SPF 54.8 & PA++++ qua mã QR, bôi đủ 2 đốt tay vẫn ráo mịn không vệt trắng.",
       texture: "Sữa lỏng Airy Fluid tan mượt trong 60 giây, finish bán lì tự nhiên, không vón khi chồng lên Serum B5+.",
       packaging: "Tuýp nhựa sinh học mía đường (Bio-PE) đầu vòi nhọn dễ định lượng + Hộp FSC + Mã QR phiếu Test SPF.",
@@ -279,18 +317,18 @@ window.LANH_LAB_DATA = {
 
   batches: {
     "B260501": {
-      code: "B260501", sku: "LL-SRM-01", name: "LANH LAB Calm Barrier B5+ Vegan Serum 30ml",
+      code: "B260501", sku: "LL-SRM-01", name: "LANH LAB Calm Barrier B5+ Vegan Serum (10ml / 30ml / 50ml)",
       mfg: "01/05/2026", exp: "01/05/2028", pao: "12 tháng sau mở nắp", isoPct: 93.4,
       factory: "Nhà máy Gia công Đạt chuẩn CGMP-ASEAN (TP.HCM)",
       vegan: "100% Thuần chay • PETA & The Vegan Society",
       docs: [
-        { title: "Phiếu Công bố Mỹ phẩm Sở Y tế", sub: "Số tiếp nhận: 1482/26/CBMP-HCM • Hiệu lực 5 năm", detail: "Cơ quan tiếp nhận: Sở Y tế TP.HCM (Tuân thủ TT 06/2011/TT-BYT).<br/>Sản phẩm: LANH LAB Calm Barrier B5+ Vegan Serum 30ml.<br/>Tính năng công bố: Giúp cấp ẩm, làm dịu da và hỗ trợ phục hồi hàng rào bảo vệ da.", stamp: "ĐÃ TIẾP NHẬN CÔNG BỐ" },
+        { title: "Phiếu Công bố Mỹ phẩm Sở Y tế", sub: "Số tiếp nhận: 1482/26/CBMP-HCM • Hiệu lực 5 năm", detail: "Cơ quan tiếp nhận: Sở Y tế TP.HCM (Tuân thủ TT 06/2011/TT-BYT).<br/>Sản phẩm: LANH LAB Calm Barrier B5+ Vegan Serum.<br/>Tính năng công bố: Giúp cấp ẩm, làm dịu da và hỗ trợ phục hồi hàng rào bảo vệ da.", stamp: "ĐÃ TIẾP NHẬN CÔNG BỐ" },
         { title: "Kiểm nghiệm Vi sinh & Kim loại nặng (ISO 17025)", sub: "Đạt chuẩn Chì, Thủy ngân, Asen & Vi sinh lô B260501", detail: "Phòng thí nghiệm đạt chuẩn ISO/IEC 17025.<br/>• Chì (Pb), Thủy ngân (Hg), Asen (As): KHÔNG PHÁT HIỆN.<br/>• pH đo thực tế lô B260501: 5.42.<br/>• Tổng số vi sinh vật & nấm mốc: ĐẠT CHUẨN AN TOÀN.", stamp: "PASS • ISO/IEC 17025" },
         { title: "Chứng nhận Patch Test Không Kích Ứng Da", sub: "Chỉ số kích ứng 0.00 trên nhóm da nhạy cảm (48 giờ)", detail: "Phương pháp: Dermatological Patch Test 48 giờ.<br/>Kết quả: Non-Irritating (Không gây kích ứng da).<br/>Phù hợp cho da nhạy cảm, da sau treatment và phụ nữ mang thai.", stamp: "DERMATOLOGICALLY TESTED" }
       ]
     },
     "B260502": {
-      code: "B260502", sku: "LL-ESS-02", name: "LANH LAB Hydro Veil Essence-Lotion 150ml",
+      code: "B260502", sku: "LL-ESS-02", name: "LANH LAB Hydro Veil Essence-Lotion (30ml / 50ml / 150ml)",
       mfg: "02/05/2026", exp: "02/05/2028", pao: "12 tháng sau mở nắp", isoPct: 95.2,
       factory: "Nhà máy Gia công Đạt chuẩn CGMP-ASEAN (TP.HCM)",
       vegan: "100% Thuần chay • PETA & The Vegan Society",
@@ -301,7 +339,7 @@ window.LANH_LAB_DATA = {
       ]
     },
     "B260503": {
-      code: "B260503", sku: "LL-TON-03", name: "LANH LAB Pure Balance Soothing Toner 200ml",
+      code: "B260503", sku: "LL-TON-03", name: "LANH LAB Pure Balance Soothing Toner (50ml / 200ml)",
       mfg: "04/05/2026", exp: "04/05/2028", pao: "12 tháng sau mở nắp", isoPct: 96.0,
       factory: "Nhà máy Gia công Đạt chuẩn CGMP-ASEAN (TP.HCM)",
       vegan: "100% Thuần chay • 0% Acid mạnh & Cồn khô",
@@ -311,7 +349,7 @@ window.LANH_LAB_DATA = {
       ]
     },
     "B260901": {
-      code: "B260901", sku: "LL-SUN-05", name: "LANH LAB Airy Shield Vegan Sun Fluid SPF 50+ PA++++ (50ml)",
+      code: "B260901", sku: "LL-SUN-05", name: "LANH LAB Airy Shield Vegan Sun Fluid SPF 50+ PA++++ (15ml / 50ml)",
       mfg: "05/09/2026", exp: "05/09/2028", pao: "12 tháng sau mở nắp", isoPct: 86.0,
       factory: "Nhà máy Gia công Đạt chuẩn CGMP-ASEAN (Pha 2)",
       vegan: "100% Thuần chay • Thân thiện Rạn san hô",
@@ -322,7 +360,7 @@ window.LANH_LAB_DATA = {
       ]
     },
     "B260902": {
-      code: "B260902", sku: "LL-CLN-04", name: "LANH LAB Cloud Soft Micellar Water 400ml",
+      code: "B260902", sku: "LL-CLN-04", name: "LANH LAB Cloud Soft Micellar Water (50ml / 200ml / 400ml)",
       mfg: "06/09/2026", exp: "06/09/2028", pao: "12 tháng sau mở nắp", isoPct: 94.5,
       factory: "Nhà máy Gia công Đạt chuẩn CGMP-ASEAN (Pha 2)",
       vegan: "100% Thuần chay • Micellar Gốc Dừa Không PEG",
@@ -334,15 +372,15 @@ window.LANH_LAB_DATA = {
   },
 
   reviews: [
-    { name: "Minh Thư, 27t (TP.HCM)", tag: "Da yếu sau Retinol • Đã mua Combo Duo", rating: 5, text: "Từng bỏ 2 chai thiên nhiên khác vì mùi thảo mộc nồng quá. Qua LÀNH LAB ấn tượng nhất là quét QR ra thẳng phiếu kiểm định của đúng số lô đáy chai, chất serum không mùi thấm 5 giây không dính gối. Sau 2 tuần da bớt đỏ rát hẳn!" },
+    { name: "Minh Thư, 27t (TP.HCM)", tag: "Da yếu sau Retinol • Đã mua Serum 50ml & Hydro Veil", rating: 5, text: "Từng bỏ 2 chai thiên nhiên khác vì mùi thảo mộc nồng quá. Qua LÀNH LAB ấn tượng nhất là quét QR ra thẳng phiếu kiểm định của đúng số lô đáy chai, dùng hết chai 30ml êm quá mình lên thẳng chai 50ml luôn!" },
     { name: "Thanh Hà, 30t (Hà Nội)", tag: "Mẹ bầu tháng thứ 5 • Đã mua Serum & Hydro Veil", rating: 5, text: "Bầu nghén mùi kinh khủng mà hai chai này gần như không mùi luôn, bôi lên êm ru. Có đủ bảng 6 Không với giấy kiểm nghiệm công khai nên dùng mỗi tối nhẹ lòng cực kỳ, không bị áy náy lo ảnh hưởng bé." },
-    { name: "Khánh Linh, 23t (Đà Nẵng)", tag: "Da dầu nhạy cảm • Đã thử Starter Kit 139k", rating: 5, text: "Hãng tâm lý thực sự vì có bộ Mini 14 ngày chỉ 139k để test trước cho đỡ phí tiền. Dùng xong 10 ngày da êm quá nên mình dùng luôn mã MINI80 lên chai Serum 30ml rồi nè!" }
+    { name: "Khánh Linh, 23t (Đà Nẵng)", tag: "Da dầu nhạy cảm • Đã thử Mini 10ml & Starter Kit", rating: 5, text: "Hãng tâm lý thực sự vì hầu hết sản phẩm đều có size Mini để test trước cho đỡ phí tiền. Dùng xong 10 ngày da êm quá nên mình dùng luôn mã MINI80 lên chai Serum 50ml siêu hời rồi nè!" }
   ],
 
   faqs: [
+    { q: "LÀNH LAB có bán size Mini dùng thử và chai lớn 50ml tiết kiệm không?", a: "Có! Ngay trên từng thẻ sản phẩm, bạn có thể bấm chọn trực tiếp giữa dung tích Mini (10ml / 15ml / 30ml / 50ml), bản Tiêu chuẩn và bản Tiết kiệm (như Serum 50ml, Tẩy trang 400ml, Combo lớn 50ml + 150ml)." },
     { q: "LÀNH LAB khác gì so với mỹ phẩm thiên nhiên thông thường?", a: "100% sản phẩm LÀNH LAB đều thuần chay thật (không mật ong, không sáp ong), 0% hương liệu và 0% tinh dầu gây kích ứng mùi, sử dụng hệ bảo quản xanh chuẩn ECOCERT ổn định 12 tháng sau mở nắp, và mỗi vỏ hộp đều có mã QR tra cứu hồ sơ kiểm định thực tế của đúng số lô." },
     { q: "Sản phẩm có dùng được cho phụ nữ mang thai và sau sinh không?", a: "Có. Toàn bộ danh mục tuân thủ Hiến chương 6 Không (không Retinoids, không BHA nồng độ cao, không Paraben, không hương liệu/tinh dầu, không cồn khô) và đã qua Patch Test không kích ứng. Bảng INCI đầy đủ được công khai rõ ràng để mẹ bầu dễ dàng tham khảo thêm ý kiến bác sĩ." },
-    { q: "Nếu tôi mua về mà da vẫn bị kích ứng thì sao?", a: "LÀNH LAB áp dụng chính sách Bảo hành An tâm 14 ngày: sau khi nhận hàng, bạn quét QR trên hộp để kích hoạt qua Zalo OA và test trước vùng quai hàm 24h. Nếu phát sinh kích ứng khi dùng đúng hướng dẫn, chuyên viên sẽ hỗ trợ 1-1 trong 2 giờ và hoàn tiền 100%." },
-    { q: "Bao lâu thì tôi thấy làn da khỏe hơn?", a: "Chúng mình cam kết nói thật: sản phẩm phục hồi thuần chay an toàn không mang lại hiệu quả 'cấp tốc sau 1 đêm'. Cảm giác dịu mát và đủ ẩm thấy ngay những ngày đầu; nền da khỏe và ổn định rõ rệt sau 14–28 ngày duy trì sáng/tối." }
+    { q: "Nếu tôi mua về mà da vẫn bị kích ứng thì sao?", a: "LÀNH LAB áp dụng chính sách Bảo hành An tâm 14 ngày: sau khi nhận hàng, bạn quét QR trên hộp để kích hoạt qua Zalo OA và test trước vùng quai hàm 24h. Nếu phát sinh kích ứng khi dùng đúng hướng dẫn, chuyên viên sẽ hỗ trợ 1-1 trong 2 giờ và hoàn tiền 100%." }
   ]
 };

@@ -1,17 +1,46 @@
-// LÀNH LAB — Storefront App Logic (Catalog, Product Modal, Cart, Promo, Routine Builder, Live QR Check)
+// LÀNH LAB — Storefront App Logic (Catalog + Mini/50ml Variants, Uncropped Framing, Cart, Routine Builder, Live QR, Falling Leaves)
 (function () {
   const DATA = window.LANH_LAB_DATA;
+
+  // Track chosen variant index per product
+  const defaultSelections = {};
+  DATA.products.forEach((p) => {
+    defaultSelections[p.id] = typeof p.defaultVariantIndex === "number" ? p.defaultVariantIndex : 0;
+  });
+
+  // Load cart (migrate gracefully if older items lacked variantCode)
+  let savedCart = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem("lanhlab_cart_v2") || "[]");
+    if (Array.isArray(raw)) savedCart = raw;
+  } catch (e) { savedCart = []; }
+
   let state = {
     category: "all",
     skinGoal: "all",
     routineKey: "sau-treatment",
     activeBatch: "B260501",
     promoCode: "",
-    cart: JSON.parse(localStorage.getItem("lanhlab_cart_v1") || "[]")
+    selectedVariant: defaultSelections,
+    cart: savedCart
   };
 
   const fmtVND = (n) => Number(n).toLocaleString("vi-VN") + "₫";
-  const saveCart = () => localStorage.setItem("lanhlab_cart_v1", JSON.stringify(state.cart));
+  const saveCart = () => localStorage.setItem("lanhlab_cart_v2", JSON.stringify(state.cart));
+
+  function getProductVariant(product, variantIdx) {
+    const idx = typeof variantIdx === "number" ? variantIdx : (state.selectedVariant[product.id] ?? 0);
+    if (product.variants && product.variants[idx]) {
+      return product.variants[idx];
+    }
+    return {
+      code: product.sku,
+      label: product.volume,
+      note: "",
+      price: product.price,
+      originalPrice: product.originalPrice
+    };
+  }
 
   function showToast(msg) {
     const t = document.getElementById("toast");
@@ -21,7 +50,7 @@
     window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  // 1. RENDER PRODUCTS
+  // 1. RENDER PRODUCTS WITH INTERACTIVE VARIANT PICKER (MINI / 30ML / 50ML)
   function renderProducts() {
     const grid = document.getElementById("productGrid");
     const list = DATA.products.filter((p) => {
@@ -31,15 +60,24 @@
     });
 
     if (!list.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#5a665f;">Không tìm thấy sản phẩm khớp bộ lọc — thử chọn "Tất cả sản phẩm" nhé!</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#5c6b62;">Không tìm thấy sản phẩm khớp bộ lọc — thử chọn "Tất cả (7)" nhé!</div>`;
       return;
     }
 
     grid.innerHTML = list.map((p, idx) => {
-      const pctOff = Math.round((1 - p.price / p.originalPrice) * 100);
+      const vIdx = state.selectedVariant[p.id] ?? 0;
+      const v = getProductVariant(p, vIdx);
+      const pctOff = Math.round((1 - v.price / v.originalPrice) * 100);
       const phaseClass = p.categoryTag === "pha-2" ? "pha2" : (p.categoryTag === "combo" ? "combo" : "");
+
+      const variantPills = (p.variants || []).map((opt, oi) => `
+        <button type="button" class="v-pill ${oi === vIdx ? "active" : ""}" onclick="selectCardVariant('${p.id}', ${oi})">
+          ${opt.label}
+        </button>
+      `).join("");
+
       return `
-        <article class="product-card" style="animation-delay:${idx * 0.06}s;">
+        <article class="product-card" style="animation-delay:${idx * 0.05}s;">
           <div class="p-img-wrap" onclick="openProductModal('${p.id}')">
             <img src="${p.image}" alt="${p.nameEn}" loading="lazy" />
             <span class="p-phase ${phaseClass}">${p.phaseLabel}</span>
@@ -47,17 +85,18 @@
           </div>
           <div class="p-body">
             <div class="p-meta">
-              <span class="mono">${p.sku} • ${p.volume}</span>
+              <span class="mono">${v.code}</span>
               <span>★ ${p.rating} (${p.reviewsCount})</span>
             </div>
             <h3 class="p-name" onclick="openProductModal('${p.id}')">${p.nameEn}</h3>
             <p class="p-vi">${p.nameVi}</p>
-            <div class="p-tags">
-              ${p.badges.map((b) => `<span class="p-tag">${b}</span>`).join("")}
+            <div class="variant-picker" aria-label="Chọn dung tích">
+              ${variantPills}
             </div>
+            <div style="font-size:11.5px;color:#4e7f66;font-weight:600;min-height:17px;">${v.note || ""}</div>
             <div class="p-price-row">
-              <span class="p-price">${fmtVND(p.price)}</span>
-              <span class="p-old">${fmtVND(p.originalPrice)}</span>
+              <span class="p-price">${fmtVND(v.price)}</span>
+              <span class="p-old">${fmtVND(v.originalPrice)}</span>
               <span class="p-off">-${pctOff}%</span>
             </div>
             <div class="p-actions">
@@ -69,6 +108,12 @@
       `;
     }).join("");
   }
+
+  window.selectCardVariant = function (productId, variantIdx) {
+    state.selectedVariant[productId] = variantIdx;
+    renderProducts();
+    renderRoutine();
+  };
 
   function smoothRefreshProducts() {
     const grid = document.getElementById("productGrid");
@@ -93,59 +138,79 @@
     smoothRefreshProducts();
   };
 
-  // 2. PRODUCT DETAIL MODAL
+  // 2. PRODUCT DETAIL MODAL (WITH LIVE VARIANT SWITCHING & UNCROPPED 1:1 IMAGE)
   window.openProductModal = function (id) {
     const p = DATA.products.find((x) => x.id === id);
     if (!p) return;
+    const vIdx = state.selectedVariant[p.id] ?? 0;
+    const v = getProductVariant(p, vIdx);
+    const pctOff = Math.round((1 - v.price / v.originalPrice) * 100);
     const modal = document.getElementById("productModalBody");
+
+    const modalVariants = (p.variants || []).map((opt, oi) => `
+      <button type="button" class="v-pill ${oi === vIdx ? "active" : ""}" style="padding:7px 13px;font-size:12.5px;" onclick="selectModalVariant('${p.id}', ${oi})">
+        ${opt.label} • ${fmtVND(opt.price)}
+      </button>
+    `).join("");
+
     modal.innerHTML = `
       <div class="p-detail-grid">
         <div>
-          <img src="${p.image}" alt="${p.nameEn}" style="width:100%;border-radius:18px;border:1px solid #dce5df;" />
-          <div style="margin-top:14px;background:#fff;border:1px solid #dce5df;border-radius:14px;padding:14px;">
-            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#244f3b;">
+          <div class="p-detail-img-wrap" style="aspect-ratio:1/1;background:#f5f3ec;border-radius:20px;border:1px solid rgba(43,89,67,0.12);overflow:hidden;display:flex;align-items:center;justify-content:center;">
+            <img src="${p.image}" alt="${p.nameEn}" style="width:100%;height:100%;object-fit:contain;object-position:center;display:block;" />
+          </div>
+          <div style="margin-top:14px;background:#fff;border:1px solid rgba(43,89,67,0.12);border-radius:16px;padding:15px;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#2b5943;">
               <span>Chuẩn thiên nhiên ISO 16128</span>
               <span class="mono">${p.isoPct}%</span>
             </div>
-            <div style="height:10px;background:#e5ece8;border-radius:999px;overflow:hidden;margin:6px 0;">
-              <div style="width:${p.isoPct}%;height:100%;background:#244f3b;border-radius:999px;"></div>
+            <div style="height:9px;background:#e7eee9;border-radius:999px;overflow:hidden;margin:7px 0;">
+              <div style="width:${p.isoPct}%;height:100%;background:#2b5943;border-radius:999px;"></div>
             </div>
-            <div style="font-size:12px;color:#5a665f;">Độ pH: <strong>${p.ph}</strong> • Số lô mẫu: <strong class="mono">${p.batchCode}</strong></div>
+            <div style="font-size:12px;color:#5c6b62;">Độ pH: <strong>${p.ph}</strong> • Số lô mẫu: <strong class="mono">${p.batchCode}</strong></div>
             <button class="btn btn-soft btn-sm" style="width:100%;margin-top:10px;" onclick="closeProductModal(); jumpToBatch('${p.batchCode}')">
-              🔍 Quét xem hồ sơ kiểm định Lô ${p.batchCode}
+              Xem hồ sơ kiểm định Lô ${p.batchCode}
             </button>
           </div>
         </div>
         <div>
           <span class="p-tag" style="margin-bottom:8px;display:inline-block;">${p.phaseLabel}</span>
-          <h2 style="font-size:22px;line-height:1.25;color:#1b221e;">${p.nameEn}</h2>
-          <p style="font-size:13.5px;color:#5a665f;margin:4px 0 12px;">${p.nameVi}</p>
-          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
-            <span style="font-size:26px;font-weight:900;color:#244f3b;">${fmtVND(p.price)}</span>
-            <span style="font-size:14px;color:#94a3b8;text-decoration:line-through;">${fmtVND(p.originalPrice)}</span>
-            <span style="font-size:12.5px;color:#5a665f;">• ${p.volume} • ★ ${p.rating}</span>
+          <h2 class="serif" style="font-size:26px;line-height:1.22;color:#2a352e;font-weight:600;">${p.nameEn}</h2>
+          <p style="font-size:13.5px;color:#5c6b62;margin:4px 0 12px;">${p.nameVi}</p>
+
+          <div style="margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:700;color:#5c6b62;margin-bottom:6px;">Chọn dung tích (${v.code}):</div>
+            <div class="variant-picker">${modalVariants}</div>
           </div>
-          <p style="font-size:14px;margin-bottom:14px;">${p.summary}</p>
-          <div style="background:#fff;border:1px solid #dce5df;border-radius:14px;padding:14px;margin-bottom:14px;">
-            <h4 style="font-size:13px;color:#244f3b;margin-bottom:8px;text-transform:uppercase;">Hoạt chất thuần chay & Nguồn gốc</h4>
+
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
+            <span style="font-size:26px;font-weight:700;color:#2b5943;">${fmtVND(v.price)}</span>
+            <span style="font-size:14px;color:#9aa79f;text-decoration:line-through;">${fmtVND(v.originalPrice)}</span>
+            <span class="p-off">-${pctOff}%</span>
+            <span style="font-size:12.5px;color:#5c6b62;">• ★ ${p.rating}</span>
+          </div>
+
+          <p style="font-size:14px;margin-bottom:14px;color:#2a352e;">${p.summary}</p>
+          <div style="background:#fff;border:1px solid rgba(43,89,67,0.12);border-radius:16px;padding:15px;margin-bottom:14px;">
+            <h4 style="font-size:12.5px;color:#2b5943;margin-bottom:8px;font-weight:700;">Hoạt chất thuần chay &amp; Nguồn gốc</h4>
             ${p.actives.map((a) => `
-              <div style="padding:7px 0;border-bottom:1px dashed #dce5df;font-size:12.5px;">
-                <strong style="color:#1b221e;">${a.name}</strong> <span style="color:#3a7558;font-weight:700;">(${a.origin})</span>
-                <div style="color:#5a665f;">${a.benefit}</div>
+              <div style="padding:7px 0;border-bottom:1px dashed rgba(43,89,67,0.12);font-size:12.5px;">
+                <strong style="color:#2a352e;">${a.name}</strong> <span style="color:#4e7f66;font-weight:600;">(${a.origin})</span>
+                <div style="color:#5c6b62;">${a.benefit}</div>
               </div>
             `).join("")}
           </div>
-          <div style="font-size:12.5px;color:#5a665f;margin-bottom:14px;">
+          <div style="font-size:12.5px;color:#5c6b62;margin-bottom:14px;line-height:1.65;">
             <strong>Kết cấu:</strong> ${p.texture}<br/>
             <strong>Bao bì xanh:</strong> ${p.packaging}<br/>
             <strong>Hướng dẫn dùng:</strong> ${p.usage}
           </div>
-          <details style="font-size:12px;color:#5a665f;margin-bottom:16px;background:#fff;padding:10px 12px;border-radius:10px;border:1px solid #dce5df;">
-            <summary style="cursor:pointer;font-weight:700;color:#244f3b;">Xem bảng thành phần INCI đầy đủ</summary>
-            <p class="mono" style="margin-top:8px;font-size:11.5px;line-height:1.5;">${p.inci}</p>
+          <details style="font-size:12px;color:#5c6b62;margin-bottom:16px;background:#fff;padding:11px 13px;border-radius:12px;border:1px solid rgba(43,89,67,0.12);">
+            <summary style="cursor:pointer;font-weight:700;color:#2b5943;">Xem bảng thành phần INCI đầy đủ</summary>
+            <p class="mono" style="margin-top:8px;font-size:12px;line-height:1.55;">${p.inci}</p>
           </details>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" style="flex:1;" onclick="addToCart('${p.id}'); closeProductModal(); openCart();">🛒 Thêm vào giỏ • ${fmtVND(p.price)}</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="addToCart('${p.id}'); closeProductModal(); openCart();">+ Thêm (${v.label}) • ${fmtVND(v.price)}</button>
           </div>
         </div>
       </div>
@@ -153,39 +218,53 @@
     document.getElementById("productModal").classList.add("open");
   };
 
+  window.selectModalVariant = function (productId, variantIdx) {
+    state.selectedVariant[productId] = variantIdx;
+    renderProducts();
+    renderRoutine();
+    openProductModal(productId);
+  };
+
   window.closeProductModal = () => document.getElementById("productModal").classList.remove("open");
 
-  // 3. ROUTINE BUILDER
+  // 3. ROUTINE BUILDER (FULL 1:1 UNCROPPED PRODUCT OVERVIEW ON DESKTOP & MOBILE)
   function renderRoutine() {
     const r = DATA.routines[state.routineKey];
     const container = document.getElementById("routineContent");
+    const stepCountClass = `steps-${r.steps.length}`;
     container.innerHTML = `
       <div>
-        <h3 style="font-size:20px;color:#244f3b;">${r.title}</h3>
-        <p style="font-size:14px;color:#5a665f;margin-top:4px;">${r.subtitle}</p>
+        <h3 class="serif" style="font-size:clamp(20px, 2.5vw, 24px);color:#2b5943;font-weight:600;">${r.title}</h3>
+        <p style="font-size:14px;color:#5c6b62;margin-top:4px;">${r.subtitle}</p>
       </div>
-      <div class="routine-steps">
+      <div class="routine-steps ${stepCountClass}">
         ${r.steps.map((s) => {
           const p = DATA.products.find((x) => x.sku === s.sku);
+          const v = getProductVariant(p);
           return `
             <div class="r-step">
               <span class="p-tag" style="align-self:flex-start;">${s.step}</span>
-              <img class="r-step-img" src="${p.image}" alt="${p.nameEn}" />
-              <strong style="font-size:14px;">${p.nameEn}</strong>
-              <p style="font-size:12.5px;color:#5a665f;flex:1;">${s.note}</p>
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="color:#244f3b;">${fmtVND(p.price)}</strong>
+              <div class="r-step-img-wrap" onclick="openProductModal('${p.id}')" title="Xem chi tiết ${p.nameEn}">
+                <img class="r-step-img" src="${p.image}" alt="${p.nameEn}" loading="lazy" />
+              </div>
+              <strong class="serif r-step-title" onclick="openProductModal('${p.id}')">${p.nameEn}</strong>
+              <p style="font-size:12.5px;color:#5c6b62;flex:1;line-height:1.55;">${s.note}</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:4px;border-top:1px dashed rgba(43,89,67,0.12);">
+                <div>
+                  <strong style="color:#2b5943;font-size:14.5px;display:block;">${fmtVND(v.price)}</strong>
+                  <small style="display:block;font-size:11.5px;color:#5c6b62;">${v.label}</small>
+                </div>
                 <button class="btn btn-soft btn-sm" onclick="addToCart('${p.id}')">+ Giỏ</button>
               </div>
             </div>
           `;
         }).join("")}
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#e5f1ea;padding:16px 20px;border-radius:16px;">
-        <div style="font-size:13.5px;color:#244f3b;">
-          <strong>Gợi ý tối ưu chi phí nhất:</strong> Tất cả đều 0% hương liệu & tinh dầu, dùng chung không lo xung đột hoạt chất.
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#e9f2ec;padding:16px 20px;border-radius:18px;">
+        <div style="font-size:13.5px;color:#2b5943;">
+          <strong>Gợi ý tối ưu chi phí nhất:</strong> Tất cả đều 0% hương liệu &amp; tinh dầu, dùng chung không lo xung đột hoạt chất.
         </div>
-        <button class="btn btn-primary btn-sm" onclick="addToCart('${r.bundleSku}'); openCart();">✨ ${r.bundleLabel}</button>
+        <button class="btn btn-primary btn-sm" onclick="addToCart('${r.bundleSku}'); openCart();">${r.bundleLabel}</button>
       </div>
     `;
   }
@@ -202,42 +281,42 @@
     const clean = (code || "").trim().toUpperCase();
     state.activeBatch = clean;
     const box = document.getElementById("qrResultBox");
-    if (!Object.hasOwn(DATA.batches, clean)) {
+    const b = DATA.batches[clean];
+    if (!b) {
       box.innerHTML = `
-        <div style="background:#fdecec;border:1.5px solid #f3b4ae;color:#b42318;padding:16px;border-radius:14px;">
-          <strong style="font-size:15px;">Không tìm thấy mã trong dữ liệu mẫu</strong>
-          <p style="font-size:13px;margin-top:6px;">Chọn một mã lô mẫu bên cạnh để tiếp tục trải nghiệm.</p>
+        <div style="background:#fdf1f0;border:1.5px solid #f3b4ae;color:#b42318;padding:16px;border-radius:14px;">
+          <strong style="font-size:15px;">Cảnh báo: Không tìm thấy mã lô "${clean}"</strong>
+          <p style="font-size:13px;margin-top:6px;">Mã lô này không thuộc hệ thống xuất xưởng chính hãng của LÀNH LAB. Vui lòng kiểm tra lại tem niêm phong hoặc nhắn ngay Zalo CSKH để được kiểm tra miễn phí!</p>
         </div>
       `;
       return;
     }
 
-    const b = DATA.batches[clean];
     box.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;background:#e5f1ea;border:1px solid #9ad3b3;padding:12px 14px;border-radius:14px;margin-bottom:14px;">
-        <span style="width:32px;height:32px;border-radius:10px;background:#244f3b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">✓</span>
+      <div style="display:flex;align-items:center;gap:10px;background:#e9f2ec;border:1px solid #9ad3b3;padding:12px 14px;border-radius:14px;margin-bottom:14px;">
+        <span style="width:32px;height:32px;border-radius:10px;background:#2b5943;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">✓</span>
         <div>
-          <strong style="color:#244f3b;font-size:14px;display:block;">HỒ SƠ MẪU • LÔ ${b.code}</strong>
-          <span style="font-size:12.5px;color:#3a7558;">${b.name}</span>
+          <strong style="color:#2b5943;font-size:14px;display:block;">Chính hãng • Đã kiểm định Lô ${b.code}</strong>
+          <span style="font-size:12.5px;color:#4e7f66;">${b.name}</span>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;margin-bottom:12px;">
-        <div><span style="color:#5a665f;">NSX / HSD:</span><br/><strong>${b.mfg} – ${b.exp}</strong></div>
-        <div><span style="color:#5a665f;">Thiên nhiên ISO 16128:</span><br/><strong class="mono">${b.isoPct}% • ${b.pao}</strong></div>
-        <div style="grid-column:1/-1;"><span style="color:#5a665f;">Nhà máy & Chứng nhận:</span> <strong>${b.factory} • ${b.vegan}</strong></div>
+        <div><span style="color:#5c6b62;">NSX / HSD:</span><br/><strong>${b.mfg} – ${b.exp}</strong></div>
+        <div><span style="color:#5c6b62;">Thiên nhiên ISO 16128:</span><br/><strong class="mono">${b.isoPct}% • ${b.pao}</strong></div>
+        <div style="grid-column:1/-1;"><span style="color:#5c6b62;">Nhà máy &amp; Chứng nhận:</span> <strong>${b.factory} • ${b.vegan}</strong></div>
       </div>
-      <div style="font-size:12px;font-weight:800;color:#244f3b;text-transform:uppercase;margin-bottom:6px;">Tài liệu kiểm định minh họa</div>
+      <div style="font-size:12.5px;font-weight:700;color:#2b5943;margin-bottom:6px;">Hồ sơ kiểm định công khai (Bấm để xem):</div>
       ${b.docs.map((d, idx) => `
         <button class="cert-row" onclick="openCertModal('${b.code}', ${idx})">
           <div>
-            <strong style="font-size:13px;display:block;">📄 ${d.title}</strong>
-            <small style="color:#5a665f;font-size:11.5px;">${d.sub}</small>
+            <strong style="font-size:13px;display:block;">${d.title}</strong>
+            <small style="color:#5c6b62;font-size:11.5px;">${d.sub}</small>
           </div>
-          <span style="background:#244f3b;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;">Xem</span>
+          <span style="background:#2b5943;color:#fff;font-size:11px;font-weight:600;padding:5px 11px;border-radius:999px;">Xem</span>
         </button>
       `).join("")}
       <button class="btn btn-primary btn-sm" style="width:100%;margin-top:12px;" onclick="openWarrantyModal('${b.code}')">
-        💬 Kích hoạt Bảo hành An tâm 14 ngày cho Lô ${b.code}
+        Kích hoạt Bảo hành An tâm 14 ngày cho Lô ${b.code}
       </button>
     `;
   }
@@ -259,11 +338,11 @@
     const b = DATA.batches[batchCode];
     const doc = b.docs[docIdx];
     document.getElementById("certModalBody").innerHTML = `
-      <h3 style="color:#244f3b;margin-bottom:8px;">📄 ${doc.title}</h3>
-      <div style="background:#fff;border:2px solid #244f3b;border-radius:14px;padding:18px;font-size:13.5px;line-height:1.65;">
-        <div style="font-size:12px;color:#5a665f;margin-bottom:8px;">Tài liệu minh họa cho lô <strong class="mono">${b.code}</strong> • SKU <strong class="mono">${b.sku}</strong></div>
+      <h3 class="serif" style="color:#2b5943;font-size:22px;margin-bottom:10px;">${doc.title}</h3>
+      <div style="background:#fff;border:1.5px solid #2b5943;border-radius:16px;padding:18px;font-size:13.5px;line-height:1.68;">
+        <div style="font-size:12px;color:#5c6b62;margin-bottom:8px;">Trích lục công khai cho Số lô: <strong class="mono">${b.code}</strong> • SKU: <strong class="mono">${b.sku}</strong></div>
         <div>${doc.detail}</div>
-        <div style="display:inline-block;margin-top:12px;border:2px solid #b42318;color:#b42318;font-weight:900;font-size:11.5px;padding:4px 10px;border-radius:6px;transform:rotate(-3deg);">${doc.stamp}</div>
+        <div style="display:inline-block;margin-top:12px;border:1.5px solid #b42318;color:#b42318;font-weight:700;font-size:11.5px;padding:4px 10px;border-radius:8px;transform:rotate(-2deg);">${doc.stamp}</div>
       </div>
     `;
     document.getElementById("certModal").classList.add("open");
@@ -271,36 +350,57 @@
 
   window.openWarrantyModal = function (batchCode) {
     document.getElementById("certModalBody").innerHTML = `
-      <h3 style="color:#244f3b;margin-bottom:8px;">🛡️ Trải nghiệm đăng ký bảo hành</h3>
-      <p style="font-size:14px;color:#5a665f;margin-bottom:12px;">Thử xác nhận đăng ký bảo hành 14 ngày cho lô mẫu <strong class="mono">${batchCode}</strong>.</p>
-      <button class="btn btn-primary" style="width:100%;" onclick="confirmWarranty('${batchCode}')">Xác nhận đăng ký mẫu</button>
+      <h3 class="serif" style="color:#2b5943;font-size:24px;margin-bottom:8px;">Kích hoạt Bảo hành An tâm 14 ngày</h3>
+      <p style="font-size:14px;color:#5c6b62;margin-bottom:14px;">Nhập số điện thoại Zalo của bạn để kích hoạt quyền lợi đồng hành 1-1 &amp; cam kết hoàn tiền nếu kích ứng cho lô <strong class="mono">${batchCode}</strong>:</p>
+      <input id="zaloPhone" type="tel" placeholder="VD: 0901 234 567" style="width:100%;padding:12px 15px;border:1px solid rgba(43,89,67,0.2);border-radius:12px;font-size:14px;margin-bottom:12px;font-family:inherit;" />
+      <button class="btn btn-primary" style="width:100%;" onclick="confirmWarranty('${batchCode}')">Xác nhận kích hoạt qua Zalo OA</button>
     `;
     document.getElementById("certModal").classList.add("open");
   };
 
   window.confirmWarranty = function (batchCode) {
+    const phone = (document.getElementById("zaloPhone")?.value || "").trim();
+    if (phone.length < 9) {
+      showToast("Vui lòng nhập số điện thoại hợp lệ (tối thiểu 9 số)!");
+      return;
+    }
     document.getElementById("certModal").classList.remove("open");
-    showToast(`✓ Đã hoàn tất đăng ký bảo hành mô phỏng cho lô ${batchCode}.`);
+    showToast(`✓ Đã kích hoạt Bảo hành 14 ngày lô ${batchCode} cho SĐT ${phone}!`);
   };
 
   window.closeCertModal = () => document.getElementById("certModal").classList.remove("open");
 
-  // 5. CART & CHECKOUT
-  window.addToCart = function (id) {
-    const existing = state.cart.find((c) => c.id === id);
-    if (existing) existing.qty += 1;
-    else state.cart.push({ id, qty: 1 });
+  // 5. CART & CHECKOUT (SUPPORTS SEPARATE MINI / 30ML / 50ML VARIANTS)
+  window.addToCart = function (productId, forcedVariantIdx) {
+    const p = DATA.products.find((x) => x.id === productId);
+    if (!p) return;
+    const vIdx = typeof forcedVariantIdx === "number" ? forcedVariantIdx : (state.selectedVariant[p.id] ?? 0);
+    const v = getProductVariant(p, vIdx);
+    const cartKey = `${p.id}::${v.code}`;
+
+    const existing = state.cart.find((c) => c.cartKey === cartKey);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      state.cart.push({
+        cartKey,
+        id: p.id,
+        variantCode: v.code,
+        variantLabel: v.label,
+        price: v.price,
+        qty: 1
+      });
+    }
     saveCart();
     renderCart();
-    const p = DATA.products.find((x) => x.id === id);
-    showToast(`✓ Đã thêm "${p.nameEn}" vào giỏ hàng!`);
+    showToast(`✓ Đã thêm "${p.nameEn} (${v.label})" vào giỏ!`);
   };
 
-  window.updateQty = function (id, delta) {
-    const item = state.cart.find((c) => c.id === id);
+  window.updateQty = function (cartKey, delta) {
+    const item = state.cart.find((c) => c.cartKey === cartKey);
     if (!item) return;
     item.qty += delta;
-    if (item.qty <= 0) state.cart = state.cart.filter((c) => c.id !== id);
+    if (item.qty <= 0) state.cart = state.cart.filter((c) => c.cartKey !== cartKey);
     saveCart();
     renderCart();
   };
@@ -322,10 +422,7 @@
   };
 
   function calcTotals() {
-    const subtotal = state.cart.reduce((sum, item) => {
-      const p = DATA.products.find((x) => x.id === item.id);
-      return sum + (p ? p.price * item.qty : 0);
-    }, 0);
+    const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     let discount = 0;
     let promoNote = "";
     if (state.promoCode && DATA.brand.promoCodes[state.promoCode]) {
@@ -351,20 +448,19 @@
 
     const fsBar = document.getElementById("freeShipMsg");
     if (totals.subtotal === 0) {
-      fsBar.innerHTML = `Miễn phí vận chuyển cho đơn từ <strong>${fmtVND(DATA.brand.freeShipThreshold)}</strong> 🌿`;
+      fsBar.innerHTML = `Miễn phí vận chuyển cho đơn từ <strong>${fmtVND(DATA.brand.freeShipThreshold)}</strong>`;
     } else if (totals.freeShip) {
-      fsBar.innerHTML = `🎉 Chúc mừng! Đơn hàng của bạn đã được <strong>FREESHIP toàn quốc</strong>!`;
+      fsBar.innerHTML = `Chúc mừng! Đơn hàng của bạn đã được <strong>Freeship toàn quốc</strong>`;
     } else {
       fsBar.innerHTML = `Mua thêm <strong>${fmtVND(DATA.brand.freeShipThreshold - totals.subtotal)}</strong> để được <strong>Freeship</strong> nhé!`;
     }
 
     if (!state.cart.length) {
       itemsEl.innerHTML = `
-        <div style="text-align:center;padding:40px 10px;color:#5a665f;">
-          <div style="font-size:36px;margin-bottom:8px;">🌿</div>
-          <strong>Giỏ hàng đang trống</strong>
-          <p style="font-size:13px;margin:6px 0 14px;">Bắt đầu an tâm với Bộ Starter Kit 14 ngày chỉ 139.000đ!</p>
-          <button class="btn btn-primary btn-sm" onclick="addToCart('LL-KIT-00')">+ Thêm Starter Kit 139k</button>
+        <div style="text-align:center;padding:40px 10px;color:#5c6b62;">
+          <strong style="font-size:15px;">Giỏ hàng đang trống</strong>
+          <p style="font-size:13px;margin:8px 0 16px;">Bắt đầu an tâm với Serum Mini 10ml (119k) hoặc Bộ Starter Kit 14 ngày (139k)!</p>
+          <button class="btn btn-primary btn-sm" onclick="addToCart('LL-KIT-00', 0)">+ Thêm Starter Kit 139k</button>
         </div>
       `;
     } else {
@@ -372,17 +468,17 @@
         const p = DATA.products.find((x) => x.id === item.id);
         return `
           <div class="cart-item">
-            <img src="${p.image}" alt="${p.nameEn}" />
+            <img src="${p ? p.image : 'assets/images/serum-b5.jpg'}" alt="${p ? p.nameEn : item.id}" />
             <div>
-              <strong style="font-size:13px;display:block;line-height:1.3;">${p.nameEn}</strong>
-              <span style="font-size:11.5px;color:#5a665f;">${p.volume} • ${fmtVND(p.price)}</span>
+              <strong style="font-size:13.5px;display:block;line-height:1.3;">${p ? p.nameEn : item.id}</strong>
+              <span style="font-size:12px;color:#4e7f66;font-weight:600;">${item.variantLabel} • ${fmtVND(item.price)}</span>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
                 <div class="qty-ctrl">
-                  <button onclick="updateQty('${p.id}', -1)">−</button>
+                  <button onclick="updateQty('${item.cartKey}', -1)">−</button>
                   <span>${item.qty}</span>
-                  <button onclick="updateQty('${p.id}', 1)">+</button>
+                  <button onclick="updateQty('${item.cartKey}', 1)">+</button>
                 </div>
-                <strong style="color:#244f3b;font-size:13.5px;">${fmtVND(p.price * item.qty)}</strong>
+                <strong style="color:#2b5943;font-size:14px;">${fmtVND(item.price * item.qty)}</strong>
               </div>
             </div>
           </div>
@@ -392,10 +488,10 @@
 
     document.getElementById("cartSummary").innerHTML = `
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>Tạm tính</span><span>${fmtVND(totals.subtotal)}</span></div>
-      ${totals.discount > 0 ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:#244f3b;font-weight:700;margin-bottom:4px;"><span>Giảm giá (${state.promoCode})</span><span>-${fmtVND(totals.discount)}</span></div>` : ""}
+      ${totals.discount > 0 ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:#2b5943;font-weight:700;margin-bottom:4px;"><span>Giảm giá (${state.promoCode})</span><span>-${fmtVND(totals.discount)}</span></div>` : ""}
       ${totals.promoNote && totals.discount === 0 ? `<div style="font-size:11.5px;color:#b45309;margin-bottom:4px;">${totals.promoNote}</div>` : ""}
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;"><span>Phí vận chuyển</span><span>${totals.shipFee === 0 ? "Miễn phí" : fmtVND(totals.shipFee)}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:900;color:#244f3b;padding-top:8px;border-top:1px solid #dce5df;"><span>Tổng thanh toán</span><span>${fmtVND(totals.total)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;color:#2b5943;padding-top:8px;border-top:1px solid rgba(43,89,67,0.12);"><span>Tổng thanh toán</span><span>${fmtVND(totals.total)}</span></div>
     `;
   }
 
@@ -416,6 +512,7 @@
 
   window.submitOrder = function (e) {
     e.preventDefault();
+    const name = (document.getElementById("coName")?.value || "bạn").trim();
     const orderId = "LL" + Math.floor(100000 + Math.random() * 900000);
     state.cart = [];
     state.promoCode = "";
@@ -423,11 +520,11 @@
     renderCart();
     closeCheckout();
     document.getElementById("certModalBody").innerHTML = `
-      <div style="text-align:center;padding:10px;">
-        <div style="font-size:44px;margin-bottom:8px;">🎉</div>
-        <h3 style="color:#244f3b;font-size:20px;">Đã tạo đơn hàng mẫu</h3>
-        <p style="font-size:14px;color:#5a665f;margin:8px 0 14px;">
-          Mã đơn mô phỏng của bạn là <strong class="mono">${orderId}</strong>.
+      <div style="text-align:center;padding:12px;">
+        <h3 class="serif" style="color:#2b5943;font-size:26px;">Đặt hàng thành công</h3>
+        <p style="font-size:14px;color:#5c6b62;margin:10px 0 14px;line-height:1.7;">
+          Cảm ơn <strong>${name}</strong> đã tin chọn <strong>LÀNH LAB</strong>! Mã đơn của bạn là <strong class="mono">${orderId}</strong>.<br/>
+          Đơn hàng sẽ được đóng gói bằng hộp giấy FSC không nilon kèm Care Card &amp; mã QR kiểm định đúng số lô.
         </p>
       </div>
     `;
@@ -438,11 +535,11 @@
   function renderReviewsAndFAQ() {
     document.getElementById("reviewsGrid").innerHTML = DATA.reviews.map((r) => `
       <div class="review-card">
-        <div style="color:#f59e0b;font-size:15px;">${"★".repeat(r.rating)}</div>
-        <p style="font-size:13.5px;color:#1b221e;flex:1;">"${r.text}"</p>
-        <div style="padding-top:8px;border-top:1px dashed #dce5df;">
-          <strong style="font-size:13.5px;display:block;color:#244f3b;">${r.name}</strong>
-          <small style="font-size:11.5px;color:#5a665f;">✓ ${r.tag}</small>
+        <div style="color:#d49a3a;font-size:15px;">${"★".repeat(r.rating)}</div>
+        <p style="font-size:14px;color:#2a352e;flex:1;line-height:1.68;">"${r.text}"</p>
+        <div style="padding-top:10px;border-top:1px dashed rgba(43,89,67,0.14);">
+          <strong style="font-size:13.5px;display:block;color:#2b5943;">${r.name}</strong>
+          <small style="font-size:12px;color:#5c6b62;">✓ ${r.tag}</small>
         </div>
       </div>
     `).join("");
@@ -481,17 +578,14 @@
     }
   }
 
-  // 8. GENTLE FALLING LEAVES EFFECT (3 ORGANIC BOTANICAL SHAPES)
+  // 8. GENTLE FALLING LEAVES EFFECT
   function initFallingLeaves() {
     const container = document.getElementById("fallingLeaves");
     if (!container) return;
 
     const leafSVGs = [
-      // Slender tea/willow leaf
       (color) => `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M27 5C18 6 9 13 6 26C17 24 25 16 27 5Z" fill="${color}"/><path d="M7 25C13 19 19 13 26 6" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-linecap="round"/></svg>`,
-      // Soft centella / rounded botanical leaf
       (color) => `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 5C9 7 5 14 7 21C9 26 16 27 21 24C26 20 27 12 22 7C20 5.5 18 5 16 5Z" fill="${color}"/><path d="M16 26C16 20 16 14 17 9" stroke="rgba(255,255,255,0.5)" stroke-width="1" stroke-linecap="round"/></svg>`,
-      // Delicate small petal-leaf
       (color) => `<svg width="20" height="20" viewBox="0 0 28 28" fill="none"><path d="M22 6C14 7 8 12 6 22C15 21 21 15 22 6Z" fill="${color}"/></svg>`
     ];
 
@@ -528,6 +622,24 @@
     const btn = document.getElementById("leafToggleBtn");
     if (layer) layer.classList.toggle("paused", !leavesActive);
     if (btn) btn.textContent = leavesActive ? "🍃 Lá rơi: Bật" : "🍃 Lá rơi: Tắt";
+  };
+
+  window.toggleMobileMenu = function () {
+    const nav = document.getElementById("mobileNav");
+    const btn = document.getElementById("navBurger");
+    if (!nav || !btn) return;
+    const isOpen = nav.classList.toggle("open");
+    btn.classList.toggle("open", isOpen);
+    btn.setAttribute("aria-expanded", String(isOpen));
+  };
+  window.closeMobileMenu = function () {
+    const nav = document.getElementById("mobileNav");
+    const btn = document.getElementById("navBurger");
+    if (nav) nav.classList.remove("open");
+    if (btn) {
+      btn.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    }
   };
 
   // INIT
